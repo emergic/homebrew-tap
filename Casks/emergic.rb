@@ -9,7 +9,7 @@
 # caveats say so.
 cask "emergic" do
   version "0.4.4"
-  sha256 "2767fa6a449adf24c70331e5da10f56586487914e7b5e1756c2fa6ca5e399fac"
+  sha256 "af47fdb1339879bc8170c81c729545fcf265973c95de69015f462ca5c5b9a99f"
 
   url "https://github.com/emergic/emergic-releases/releases/download/v0.4.4/Emergic-macos.zip"
   name "Emergic"
