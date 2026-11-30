@@ -8,10 +8,10 @@
 # ad-hoc signed, not notarised, so the postflight clears the download quarantine and the
 # caveats say so.
 cask "emergic" do
-  version "0.4.3"
-  sha256 "cfc3f9d0f35e9e1c6d87b799d3b4bfe5dbfd8ae09e22e774a20668b689e0bfa4"
+  version "0.4.4"
+  sha256 "2767fa6a449adf24c70331e5da10f56586487914e7b5e1756c2fa6ca5e399fac"
 
-  url "https://github.com/emergic/emergic-releases/releases/download/v0.4.3/Emergic-macos.zip"
+  url "https://github.com/emergic/emergic-releases/releases/download/v0.4.4/Emergic-macos.zip"
   name "Emergic"
   desc "Office AI chat served by your office's own idle computers"
   homepage "https://github.com/emergic/emergic-releases"
