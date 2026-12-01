@@ -5,8 +5,8 @@
 # packaging/brew/, not this file.
 #
 # Apple Silicon only: the bundled llama-server is built for arm64 with Metal. The app is
-# ad-hoc signed, not notarised, so the postflight clears the download quarantine and the
-# caveats say so.
+# signed with a Developer ID and notarised by Apple, so Gatekeeper opens it without a
+# warning and the download quarantine stays in place.
 cask "emergic" do
   version "0.4.6"
   sha256 "0e87d8cb04b50819d720a579912037703c919f01cc7ab090f4c767e63c98b0e6"
@@ -28,10 +28,6 @@ cask "emergic" do
   auto_updates true
 
   app "Emergic.app"
-
-  postflight_steps do
-    run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{appdir}}/Emergic.app"]
-  end
 
   # The ai.otium.* entries are what Otium 0.1.x left; Emergic 0.2.0 removes them at its
   # first start, so they are here only for a Mac that never started it.
@@ -60,10 +56,6 @@ cask "emergic" do
   ]
 
   caveats <<~EOS
-    Emergic #{version} is not Apple-notarised; macOS cannot name the developer. If it is
-    still blocked, open it once with right-click → Open, or run:
-      xattr -dr com.apple.quarantine "#{appdir}/Emergic.app"
-
     On first launch, choose: join your office, run the office server, or just chat.
     On the office server, Emergic installs and runs web search (SearXNG) itself on first
     start (about a minute; it needs the internet once). No container is needed.
