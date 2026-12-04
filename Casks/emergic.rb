@@ -8,10 +8,10 @@
 # signed with a Developer ID and notarised by Apple, so Gatekeeper opens it without a
 # warning and the download quarantine stays in place.
 cask "emergic" do
-  version "0.4.8"
-  sha256 "5a36f2c71c7fdabe0c412ffe793779ee6f431027e695405749360695c8fbd0e2"
+  version "0.4.9"
+  sha256 "3ff9e90358170412edf9545a62e324e424f3fc9524bce6c2ba244a03877771f5"
 
-  url "https://github.com/emergic/emergic-releases/releases/download/v0.4.8/Emergic-macos.zip"
+  url "https://github.com/emergic/emergic-releases/releases/download/v0.4.9/Emergic-macos.zip"
   name "Emergic"
   desc "Office AI chat served by your office's own idle computers"
   homepage "https://github.com/emergic/emergic-releases"
@@ -38,28 +38,57 @@ cask "emergic" do
               "~/Library/LaunchAgents/ai.otium.check.plist",
             ]
 
-  zap trash: [
-    "~/.emergic",
-    "~/Library/Application Support/com.emergic.app",
-    "~/Library/Application Support/Emergic",
-    "~/Library/Caches/com.emergic.app",
-    "~/Library/LaunchAgents/com.emergic.app.plist",
-    "~/Library/Logs/com.emergic.app",
-    "~/Library/WebKit/com.emergic.app",
-    "~/.otium",
-    "~/Library/Application Support/ai.otium.app",
-    "~/Library/Application Support/Otium",
-    "~/Library/Caches/ai.otium.app",
-    "~/Library/LaunchAgents/ai.otium.app.plist",
-    "~/Library/Logs/ai.otium.app",
-    "~/Library/WebKit/ai.otium.app",
-  ]
+  # `--zap` first writes one final backup of an office server's data (its certificate
+  # authority, people, keys, meetings and Follow-ups; no models or update downloads) to
+  # ~/Library/Application Support/Emergic/office-backup-<time>.tar.gz, which then goes to the
+  # Trash inside that Emergic folder, so the office can come back until the Trash is emptied
+  # (install resilience, 3 Dec 2026). A backup that fails stops the zap before anything moves.
+  office_backup = <<~'SH'
+    set -eu
+    app="$HOME/Library/Application Support/Emergic"
+    [ -f "$app/data/emergic/hub/ca.pem" ] || exit 0
+    out="$app/office-backup-$(date +%Y-%m-%d-%H%M%S).tar.gz"
+    umask 077
+    if ! tar -czf "$out.part" -C "$app/data/emergic" --exclude hub/models --exclude hub/model-files \
+      --exclude hub/local-models --exclude hub/updates --exclude hub/searxng --exclude hub/hub.lock hub; then
+      rm -f "$out.part"
+      echo "Emergic: the office server's data could not be backed up, so nothing was moved." >&2
+      exit 1
+    fi
+    mv "$out.part" "$out"
+    echo "Emergic: the office server's data is backed up in $out."
+    echo "Emergic: --zap moves it to the Trash, inside the Emergic folder. Take it out before you empty the Trash."
+  SH
+
+  zap script: {
+        executable:   "/bin/sh",
+        args:         ["-c", office_backup],
+        print_stdout: true,
+      },
+      trash:  [
+        "~/.emergic",
+        "~/Library/Application Support/com.emergic.app",
+        "~/Library/Application Support/Emergic",
+        "~/Library/Caches/com.emergic.app",
+        "~/Library/LaunchAgents/com.emergic.app.plist",
+        "~/Library/Logs/com.emergic.app",
+        "~/Library/WebKit/com.emergic.app",
+        "~/.otium",
+        "~/Library/Application Support/ai.otium.app",
+        "~/Library/Application Support/Otium",
+        "~/Library/Caches/ai.otium.app",
+        "~/Library/LaunchAgents/ai.otium.app.plist",
+        "~/Library/Logs/ai.otium.app",
+        "~/Library/WebKit/ai.otium.app",
+      ]
 
   caveats <<~EOS
     On first launch, choose: join your office, run the office server, or just chat.
     On the office server, Emergic installs and runs web search (SearXNG) itself on first
     start (about a minute; it needs the internet once). No container is needed.
-    `brew uninstall --zap --cask emergic` also removes the office data on this Mac,
-    including an office server's certificate authority — back it up first.
+    `brew uninstall --zap --cask emergic` also moves the office data on this Mac to the
+    Trash, including an office server's certificate authority. It first writes one final
+    backup, office-backup-<time>.tar.gz, which goes to the Trash inside the Emergic folder:
+    take it out before you empty the Trash.
   EOS
 end
