@@ -8,10 +8,10 @@
 # signed with a Developer ID and notarised by Apple, so Gatekeeper opens it without a
 # warning and the download quarantine stays in place.
 cask "emergic" do
-  version "0.5.1"
-  sha256 "1366085de109fdcf14bbae139ca1b467d726708861a92d210cde5c5ea35bc677"
+  version "0.5.2"
+  sha256 "71cce44047aa6be4cd11fbab9f4a65379ff1141bcd4c492084f9a1e00ff5f373"
 
-  url "https://github.com/emergic/emergic-releases/releases/download/v0.5.1/Emergic-macos.zip"
+  url "https://github.com/emergic/emergic-releases/releases/download/v0.5.2/Emergic-macos.zip"
   name "Emergic"
   desc "Office AI chat served by your office's own idle computers"
   homepage "https://github.com/emergic/emergic-releases"
